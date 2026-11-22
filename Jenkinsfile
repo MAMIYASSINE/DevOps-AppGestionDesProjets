@@ -21,7 +21,7 @@ pipeline {
     }
     post {
         failure {
-            mail to: 'mamiy463@gmail.com',
+            mail to: 'mamiyassine313@gmail.com',
                  subject: "ÉCHEC : ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                  body: "Le build a échoué.\nDétails : ${env.BUILD_URL}"
         }

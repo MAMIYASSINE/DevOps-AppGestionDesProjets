@@ -4,7 +4,7 @@ pipeline {
         jdk 'JAVA_HOME'
         maven 'M2_HOME'
     }
-    triggers { githubPush() }
+    triggers { pollSCM('* * * * *') }
 
     stages {
         stage('Checkout') {

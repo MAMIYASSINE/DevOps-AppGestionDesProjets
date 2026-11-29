@@ -4,6 +4,9 @@ pipeline {
         jdk 'JAVA_HOME'
         maven 'M2_HOME'
     }
+    environment {
+        IMAGE = 'yassinemami/backend'
+    }
     triggers { pollSCM('* * * * *') }
 
     stages {
@@ -17,6 +20,22 @@ pipeline {
         stage('Livrable') {
             steps { dir('backend') { sh 'mvn package -DskipTests' } }
             post { success { archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true } }
+        }
+        stage('Build image Docker') {
+            steps {
+                dir('backend') { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' }
+            }
+        }
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push $IMAGE:$BUILD_NUMBER'
+                    sh 'docker push $IMAGE:latest'
+                }
+            }
+            post { always { sh 'docker logout' } }
         }
     }
     post {

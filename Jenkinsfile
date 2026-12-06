@@ -17,14 +17,24 @@ pipeline {
             steps { dir('backend') { sh 'mvn test' } }
             post { always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' } }
         }
+        stage('SonarQube') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') { sh 'mvn sonar:sonar' }
+                }
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true }
+            }
+        }
         stage('Livrable') {
             steps { dir('backend') { sh 'mvn package -DskipTests' } }
             post { success { archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true } }
         }
         stage('Build image Docker') {
-            steps {
-                dir('backend') { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' }
-            }
+            steps { dir('backend') { sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest .' } }
         }
         stage('Push DockerHub') {
             steps {

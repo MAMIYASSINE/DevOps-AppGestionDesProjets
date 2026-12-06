@@ -17,10 +17,12 @@ pipeline {
             steps { dir('backend') { sh 'mvn test' } }
             post { always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' } }
         }
-        stage('SonarQube') {
+       stage('SonarQube') {
             steps {
                 dir('backend') {
-                    withSonarQubeEnv('SonarQube') { sh 'mvn sonar:sonar' }
+                withSonarQubeEnv('SonarQube') {
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
+                    }
                 }
             }
         }
